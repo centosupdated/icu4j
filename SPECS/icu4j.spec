@@ -2,8 +2,8 @@
 %global srctgz %(v=%{version}; echo "icu4j-$v" | sed 's/\\./_/')
 
 Name:           icu4j
-Version:        64.2
-Release:        1%{?dist}
+Version:        65.1
+Release:        3%{?dist}
 Epoch:          1
 Summary:        International Components for Unicode for Java
 # ICU itself is now covered by Unicode license, but still has contributed
@@ -74,15 +74,14 @@ rm main/tests/core/src/com/ibm/icu/dev/test/format/DataDrivenFormatTest.java
 rm main/tests/core/src/com/ibm/icu/dev/test/calendar/DataDrivenCalendarTest.java
 rm main/tests/core/src/com/ibm/icu/dev/test/serializable/CompatibilityTest.java
 rm main/tests/core/src/com/ibm/icu/dev/test/serializable/CoverageTest.java
-rm main/tests/core/src/com/ibm/icu/dev/test/util/XLocaleMatcherTest.java
+rm main/tests/core/src/com/ibm/icu/dev/test/util/LocaleMatcherTest.java
 rm main/tests/charset/src/com/ibm/icu/dev/test/charset/TestConversion.java
 rm main/tests/translit/src/com/ibm/icu/dev/test/translit/TransliteratorDisorderedMarksTest.java
 
 %build
 export JAVA_HOME=%{_jvmdir}/java/
 mkdir -p ~/.ant/lib
-ant -Divy.mode=local -Doffline=true -Dicu4j.api.doc.jdk.link=%{_javadocdir}/java \
-  all check
+ant -Djavac.source=8 -Djavac.target=8 -Divy.mode=local -Doffline=true -Dicu4j.api.doc.jdk.link=%{_javadocdir}/java all
 
 for jar in icu4j icu4j-charset icu4j-localespi ; do
   sed -i -e 's/@POMVERSION@/%{version}/' maven/$jar/pom.xml
@@ -109,6 +108,21 @@ install -m 644 icu4j-localespi.jar %{buildroot}%{_javadir}/icu4j/
 %license main/shared/licenses/*
 
 %changelog
+* Wed May 20 2020 Mat Booth <mat.booth@redhat.com> - 1:65.1-3
+- Allow building on Java 11
+
+* Wed Jan 29 2020 Fedora Release Engineering <releng@fedoraproject.org> - 1:65.1-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
+
+* Thu Jan 23 2020 Mat Booth <mat.booth@redhat.com> - 1:65.1-1
+- Update to latest upstream release
+
+* Thu Dec 12 2019 Mat Booth <mat.booth@redhat.com> - 1:64.2-3
+- Tests take too long on 32bit arm
+
+* Thu Jul 25 2019 Fedora Release Engineering <releng@fedoraproject.org> - 1:64.2-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_31_Mass_Rebuild
+
 * Thu Apr 25 2019 Mat Booth <mat.booth@redhat.com> - 1:64.2-1
 - Update to latest upstream release
 
